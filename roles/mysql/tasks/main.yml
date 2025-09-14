@@ -1,0 +1,58 @@
+---
+- name: Install MySQL Python module
+  apt:
+    name: python3-pymysql
+    state: present
+    update_cache: yes
+
+- name: Install MySQL
+  apt:
+    name: mysql-server
+    state: present
+    update_cache: yes
+
+- name: Start MySQL
+  service:
+    name: mysql
+    state: started
+    enabled: yes
+
+# Ensure root uses password auth instead of socket
+- name: Set MySQL root password and auth method
+  ansible.builtin.shell: |
+    mysql -u root <<-EOSQL
+      ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY '{{ mysql_root_password }}';
+      FLUSH PRIVILEGES;
+    EOSQL
+  args:
+    executable: /bin/bash
+  become: true
+
+# Save credentials for automation
+- name: Create MySQL client config for root
+  copy:
+    dest: /root/.my.cnf
+    content: |
+      [client]
+      user=root
+      password={{ mysql_root_password }}
+    owner: root
+    group: root
+    mode: '0600'
+
+- name: Create WordPress Database
+  community.mysql.mysql_db:
+    name: "{{ mysql_db }}"
+    state: present
+    login_user: root
+    login_password: "{{ mysql_root_password }}"
+
+- name: Create WordPress User
+  community.mysql.mysql_user:
+    name: "{{ mysql_user }}"
+    password: "{{ mysql_password }}"
+    priv: "{{ mysql_db }}.*:ALL"
+    host: "%"
+    state: present
+    login_user: root
+    login_password: "{{ mysql_root_password }}"

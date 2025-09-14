@@ -1,0 +1,21 @@
+# AWS Config
+ec2_name: "my-ec2-4"
+ec2_key_name: "birenleu"
+ec2_instance_type: "t3.micro"
+ec2_region: "ap-south-1"
+ec2_ami_id: "ami-077e6bd1b1226af0f"   # Your AMI ID
+ec2_subnet_id: "subnet-005329f42980a45af"   # Subnet ID
+ec2_security_group_id: "sg-032b8fb61a4ecc895" # SG ID
+ec2_count: 1
+ec2_ssh_key_path: "/home/biren/birenleu.pem"
+
+# MySQL Config
+mysql_root_password: RootPass123
+mysql_db: wordpress
+mysql_user: wpuser
+mysql_password: wp_pass123
+
+# WordPress Config
+wordpress_install_dir: /var/www/html/wordpress
+wordpress_url: https://wordpress.org/latest.zip
+woocommerce_url: https://downloads.wordpress.org/plugin/woocommerce.latest-stable.zip

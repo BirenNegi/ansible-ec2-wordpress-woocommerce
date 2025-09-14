@@ -1,0 +1,50 @@
+---
+- name: Install PHP and required extensions
+  apt:
+    name:
+      - php
+      - php-mysql
+      - libapache2-mod-php
+      - php-cli
+      - php-curl
+      - php-gd
+      - php-mbstring
+      - php-xml
+      - php-xmlrpc
+      - unzip
+    state: present
+
+- name: Download WordPress
+  get_url:
+    url: "{{ wordpress_url }}"
+    dest: /tmp/wordpress.zip
+
+- name: Extract WordPress
+  unarchive:
+    src: /tmp/wordpress.zip
+    dest: "{{ wordpress_install_dir | dirname }}"
+    remote_src: yes
+
+- name: Set permissions
+  file:
+    path: "{{ wordpress_install_dir }}"
+    owner: www-data
+    group: www-data
+    state: directory
+    recurse: yes
+
+- name: Configure WordPress wp-config.php
+  template:
+    src: wp-config.php.j2
+    dest: "{{ wordpress_install_dir }}/wp-config.php"
+
+- name: Download WooCommerce plugin
+  get_url:
+    url: "{{ woocommerce_url }}"
+    dest: /tmp/woocommerce.zip
+
+- name: Extract WooCommerce plugin
+  unarchive:
+    src: /tmp/woocommerce.zip
+    dest: "{{ wordpress_install_dir }}/wp-content/plugins/"
+    remote_src: yes

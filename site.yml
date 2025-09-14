@@ -1,0 +1,15 @@
+---
+- name: Provision EC2 Instance
+  hosts: localhost
+  connection: local
+  gather_facts: no
+  roles:
+    - ec2
+
+- name: Setup LAMP + WordPress + WooCommerce
+  hosts: web
+  become: yes
+  roles:
+    - apache
+    - mysql
+    - wordpress
